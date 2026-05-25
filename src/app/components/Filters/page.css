@@ -1,0 +1,33 @@
+.contenedorFiltros {
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+    align-items: center;
+    gap: 15px;
+    background-color:  rgba(255, 255, 255, 0.8);
+    padding: 15px;
+    border-radius: 15px;
+}
+
+.inputNombre {
+    border-radius: 20px;
+    font-size: large;
+    color: black;
+    cursor: pointer;
+    width: 250px;
+    padding: 2px;
+}
+
+.botonBuscar {
+    border-radius: 20px;
+    font-size: large;
+    padding: 15px;
+    cursor: pointer;
+}
+
+.botonFiltro {
+    border-radius: 20px;
+    font-size: large;
+    padding: 15px;
+    cursor: pointer;
+}

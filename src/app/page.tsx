@@ -1,66 +1,101 @@
-import Image from "next/image";
-import styles from "./page.module.css";
+'use client'
+
+import { useEffect, useState } from "react";
+import { APIresponse } from "./types/RyM";
+import api from "@/api/api";
+import CharacterComponent from "./components/CharacterComponent/page";
+import Paginator from "./components/Paginator/page";
+import "./page.css"
+import Filters from "./components/Filters/page";
 
 export default function Home() {
+
+  const [ page, setPage ] = useState<number>(1)
+  const [ results, setResults ] = useState<APIresponse | null>(null)
+
+  const [ error, setError ] = useState<boolean>(false)
+  const [ loading, setLoading ] = useState<boolean>(true)
+
+  const [ status, setStatus ] = useState<string>("Status")
+  const [ gender, setGender ] = useState<string>("Gender")
+  const [ name, setName ] = useState<string>("")
+
+  const fetch = () => {
+
+    let aux = ""
+
+    if(name !== ""){
+
+      if(status !== "Status" && gender !== "Gender"){
+
+        aux = `/character?page=${page}&name=${name}&status=${status}&gender=${gender}`
+      
+      } else if (status !== "Status" && gender === "Gender") {
+
+        aux = `/character?page=${page}&name=${name}&status=${status}`
+
+      } else if (status === "Status" && gender !== "Gender") {
+
+        aux = `/character?page=${page}&name=${name}&gender=${gender}`
+
+      } else {
+
+        aux = `/character?page=${page}&name=${name}`
+
+      }
+
+    } else {
+
+      if(status !== "Status" && gender !== "Gender"){
+
+        aux = `/character?page=${page}&gender=${gender}&status=${status}`
+
+      } else if (status !== "Status" && gender === "Gender") {
+
+        aux = `/character?page=${page}&status=${status}`
+
+      } else if (status === "Status" && gender !== "Gender") {
+
+        aux = `/character?page=${page}&gender=${gender}`
+
+      } else {
+
+        aux = `/character?page=${page}`
+
+      }
+
+    }
+
+    if(aux){
+      api.get(aux)
+      .then((e) => setResults(e.data))
+      .catch(() => setError(true))
+      .finally(() => {
+        setError(false)
+        setLoading(false)
+      })
+    }
+
+    console.log(aux)
+
+  }
+
+  useEffect(() => {
+    fetch()
+  }, [page, status, gender])
+
+  if(error){return <h1>Error. . .</h1>}
+  if(loading){return <h1>Loading. . .</h1>}
+
   return (
-    <div className={styles.page}>
-      <main className={styles.main}>
-        <Image
-          className={styles.logo}
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className={styles.intro}>
-          <h1>To get started, edit the page.tsx file.</h1>
-          <p>
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className={styles.ctas}>
-          <a
-            className={styles.primary}
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className={styles.logo}
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className={styles.secondary}
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
+    <div className="contenedorTotal">
+      <h1 className="titulo">RRRRRICARDOOOO</h1>
+      <h2 className="subtitulo">FILTROS</h2>
+      <Filters status={status} gender={gender} setStatus={setStatus} setGender={setGender} setName={setName} fetch={fetch} setPage={setPage}/>
+      <div className="contenedorCharacters">
+        {results && results.results.map((e) => (<CharacterComponent key={e.id} id={e.id} name={e.name} status={e.status} gender={e.gender} image={e.image}/>))}
+      </div>
+      <Paginator page={page} setPage={setPage} pages={results?.info.pages} next={results?.info.next} prev={results?.info.prev}/>
     </div>
   );
 }
